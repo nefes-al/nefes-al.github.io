@@ -42,7 +42,7 @@ h2{font-size:30px;font-weight:900;line-height:1.05;margin:0 0 10px}
 <div id="foot"><span>Yön: ok tuşları ya da parmakla sürükle. Geri dönersen çizgi silinir.</span></div>
 <script>
 {
-const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),W=720,R=15,PV=235,KALAN=.05; // KALAN: taranmamış alan bu oranın altına inince level kazanılır
+const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),W=720,R=15,KALAN=.05;let PV=235; // KALAN: taranmamış alan bu oranın altına inince level kazanılır
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ng=(n,r,a=-90)=>Array.from({length:n},(_,i)=>{const q=(a+i*360/n)*Math.PI/180;return[360+r*Math.cos(q),360+r*Math.sin(q)]});
 const SH=[
@@ -74,7 +74,8 @@ let lvl=1,best=1,S,F,S0,balls,caught,scans,P,line,st,state='menu',flash=[],bits=
 try{best=Math.max(1,+localStorage.getItem('tarama.level')||1);snd=localStorage.getItem('tarama.ses')!=='0'}catch(e){}
 const save=()=>{try{localStorage.setItem('tarama.level',best);localStorage.setItem('tarama.ses',snd?1:0)}catch(e){}};
 let ac;const beep=(f,d=.08,ty='triangle',to=f,v=.12)=>{if(!snd)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start();o.stop(t+d)}catch(e){}};
-function setup(n){lvl=n;S=SH[(n-1)%SH.length][1].map(a=>a.slice());F=S;S0=area(S);scans=[];caught=[];flash=[];bits=[];line=null;st=null;
+function setup(n){lvl=n;PV=Math.min(400,225+n*10); // üçgen her levelde hızlanır, cisimlerden hep hızlı kalır
+ S=SH[(n-1)%SH.length][1].map(a=>a.slice());F=S;S0=area(S);scans=[];caught=[];flash=[];bits=[];line=null;st=null;
  const nb=n<4?1:n<8?2:n<14?3:4,v=Math.min(350,145+n*9);balls=[];
  const e=edge(360,720,S);P={x:e.x,y:e.y,a:-Math.PI/2};
  for(let i=0;i<nb;i++){let x,y,k=0;do{x=30+Math.random()*660;y=30+Math.random()*660;k++}while(k<3000&&(!inP(x,y,S)||edge(x,y,S).d<55||Math.hypot(x-P.x,y-P.y)<180));
